@@ -50,7 +50,7 @@ Estas rutas sirven como punto de partida para conectar el catálogo con la web. 
 
 <!-- Completar cuando el proyecto pueda arrancarse desde un clon del repositorio. -->
 
-1. **Requisitos.** [Versiones de Python y de las herramientas del frontend. Motor de base de datos.]
+1. **Requisitos.** Python Version: 3.15 y SQLite en el Backend. HTML, CSS y JS por el Frontend.
 2. **Backend.** [Carpeta de trabajo, comando para instalar las dependencias y comando para arrancar FastAPI.]
 3. **Base de datos.** [Cómo configurar la conexión, crear las tablas y cargar datos de prueba.]
 4. **Frontend.** [Carpeta de trabajo, comando de arranque y cómo se configura la URL de la API.]
