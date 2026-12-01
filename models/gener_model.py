@@ -7,4 +7,4 @@ class Genre(Base):
     __tablename__ = "genres"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    name = Column(String(100, collation="UNICODE_NOCASE"), nullable=False, unique=True)
+    type = Column(String(100, collation="UNICODE_NOCASE"), nullable=False, unique=True)
