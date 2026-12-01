@@ -19,4 +19,4 @@ class Album(Base):
 
     artist = relationship(Artist, lazy="joined")
     genre = relationship(Genre, lazy="joined")
-    formats = relationship( AlbumFormat, lazy="joined")
+    formats = relationship( AlbumFormat, back_populates="album", lazy="joined")
