@@ -8,3 +8,5 @@ class Artist(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String(200, collation="UNICODE_NOCASE"), nullable=False, unique=True)
+    birth_year = Column(Integer, nullable=True)
+    formation_year = Column(Integer, nullable=True)
