@@ -7,8 +7,8 @@ from models.format_model import Format
 from schemas.format_schema import FormatCreate, FormatUpdate
 
 
-def get_formats(db: Session, skip: int = 0, limit: int = 100) -> list[Format]:
-    return list(db.scalars(select(Format).order_by(Format.id).offset(skip).limit(limit)))
+def get_formats(db: Session) -> list[Format]:
+    return list(db.scalars(select(Format).order_by(Format.id)))
 
 
 def get_format(db: Session, format_id: int) -> Format:
@@ -81,7 +81,7 @@ def update_format(db: Session, format_id: int, format_data: FormatUpdate) -> For
     return format
 
 
-def delete_format(db: Session, format_id: int) -> Format:
+def delete_format(db: Session, format_id: int) -> None:
     format = get_format(db, format_id)
     db.delete(format)
 
@@ -93,5 +93,3 @@ def delete_format(db: Session, format_id: int) -> Format:
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Format with id {format_id} is in use by an album edition",
         )
-
-    return format

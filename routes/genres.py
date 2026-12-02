@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from controllers import genre_controller
 from database.database import get_db
-from schemas.genre_schema import GenreCreate, GenreRead
+from schemas.genre_schema import GenreCreate, GenreRead, GenreUpdate
 
 
 router = APIRouter(
@@ -28,7 +28,7 @@ def create_genre(data: GenreCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/{genre_id}", response_model=GenreRead)
-def update_genre(genre_id: int, data: GenreCreate, db: Session = Depends(get_db)):
+def update_genre(genre_id: int, data: GenreUpdate, db: Session = Depends(get_db)):
     return genre_controller.update_genre(db, genre_id, data)
 
 

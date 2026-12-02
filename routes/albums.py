@@ -19,12 +19,12 @@ router = APIRouter(
 )
 
 
-@router.post("/", response_model=AlbumRead, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=AlbumRead, status_code=status.HTTP_201_CREATED)
 def create_album(album_data: AlbumCreate, db: Session = Depends(get_db)):
     return album_controller.create_album(db, album_data)
 
 
-@router.get("/", response_model=AlbumPage)
+@router.get("", response_model=AlbumPage)
 def list_albums(
     skip: int = Query(0, ge=0),
     limit: int = Query(16, ge=1, le=100),
