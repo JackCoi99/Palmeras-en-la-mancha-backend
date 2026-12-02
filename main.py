@@ -6,7 +6,7 @@ from models import artist_model, format_model, genre_model
 from routes.albums import router as albums_router
 from routes.artists import router as artists_router
 from routes.genres import router as genres_router
-from routes.format import format_router
+from routes.format import router as format_router
 
 
 Base.metadata.create_all(bind=engine)
