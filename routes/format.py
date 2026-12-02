@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
@@ -14,7 +13,7 @@ from controllers import format_controller
 router = APIRouter(prefix="/formats", tags=["Formats"])
 
 
-@router.get("/", response_model=list[FormatResponse])
+@router.get("", response_model=list[FormatResponse])
 def get_formats(db: Session = Depends(get_db)):
     return format_controller.get_formats(db)
 
@@ -28,7 +27,7 @@ def get_format(
 
 
 @router.post(
-    "/",
+    "",
     response_model=FormatResponse,
     status_code=status.HTTP_201_CREATED
 )
@@ -48,9 +47,9 @@ def update_format(
     return format_controller.update_format(db, format_id, format_data)
 
 
-@router.delete("/{format_id}")
+@router.delete("/{format_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_format(
     format_id: int,
     db: Session = Depends(get_db)
-):
-    return format_controller.delete_format(db, format_id)
+) -> None:
+    format_controller.delete_format(db, format_id)

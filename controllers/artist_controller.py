@@ -1,5 +1,3 @@
-from sqlite3 import SQLITE_CONSTRAINT_FOREIGNKEY, SQLITE_CONSTRAINT_UNIQUE
-
 from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -47,12 +45,10 @@ def delete_artist(db: Session, artist_id: int) -> None:
         db.commit()
     except IntegrityError as error:
         db.rollback()
-        if getattr(error.orig, "sqlite_errorcode", None) == SQLITE_CONSTRAINT_FOREIGNKEY:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Artist is referenced by other records",
-            ) from error
-        raise
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Artist is referenced by other records",
+        ) from error
 
 
 def _save_artist(db: Session, artist: Artist) -> Artist:
@@ -60,12 +56,10 @@ def _save_artist(db: Session, artist: Artist) -> Artist:
         db.commit()
     except IntegrityError as error:
         db.rollback()
-        if getattr(error.orig, "sqlite_errorcode", None) == SQLITE_CONSTRAINT_UNIQUE:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Artist already exists",
-            ) from error
-        raise
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Artist already exists",
+        ) from error
 
     db.refresh(artist)
     return artist
