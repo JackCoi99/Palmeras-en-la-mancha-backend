@@ -20,3 +20,4 @@ app.add_middleware(
 app.include_router(artists_router)
 app.include_router(genres_router)
 app.include_router(albums_router)
+app.include_router(format_router)
