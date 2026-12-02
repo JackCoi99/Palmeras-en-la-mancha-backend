@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, Numeric, ForeignKey
+from sqlalchemy.orm import relationship
 
 from database.database import Base
 
@@ -19,3 +20,7 @@ class AlbumFormat(Base):
     )
 
     price = Column(Numeric(10, 2), nullable=False)
+
+      # Relationships
+    album = relationship("Album", back_populates="formats")
+    format = relationship("Format", back_populates="album_formats", lazy="joined")
