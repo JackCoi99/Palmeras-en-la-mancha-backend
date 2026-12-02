@@ -1,10 +1,15 @@
 from fastapi import FastAPI
 
+from database.database import Base, engine
+from models import artist_model, format_model, genre_model
 from routes.albums import router as albums_router
 from routes.artists import router as artists_router
 from routes.genres import router as genres_router
+from routes.format import router as format_router
 from fastapi.middleware.cors import CORSMiddleware
 
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Palmeras de la mancha API")
 app.add_middleware(
@@ -16,3 +21,4 @@ app.add_middleware(
 app.include_router(artists_router)
 app.include_router(genres_router)
 app.include_router(albums_router)
+app.include_router(format_router)
