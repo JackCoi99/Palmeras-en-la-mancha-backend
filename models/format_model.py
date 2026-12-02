@@ -17,5 +17,6 @@ class Format(Base):
 
     album_formats = relationship(
         "AlbumFormat",
-        back_populates="format"
+        back_populates="format",
+        passive_deletes="all",
     )
