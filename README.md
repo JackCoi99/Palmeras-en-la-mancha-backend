@@ -1,64 +1,75 @@
-# Palmeras en la Mancha
+# Palmeras en la Mancha Records
 
-Palmeras en la Mancha es una tienda de discos en desarrollo. La idea es que puedas encontrar un álbum, consultar sus canciones y elegir la edición que quieres comprar. Si te interesa un género, también podrás descubrir otros discos del catálogo.
+Palmeras en la Mancha Records es la API del catálogo de una tienda de discos. Permite buscar álbumes, consultar su ficha y gestionar el catálogo. Un mismo disco puede tener varias ediciones, como vinilo o CD, y cada una tiene su propio precio.
 
-## Qué estamos preparando
+La API está hecha con FastAPI. Usa SQLAlchemy para trabajar con SQLite y Pydantic para validar los datos de las peticiones y definir las respuestas.
 
-- **Catálogo.** Busca por título, artista o grupo y filtra por formato. La ficha de cada álbum reúne la portada, el año, el género, las ediciones disponibles y la lista de canciones.
-- **Selección de formato y carrito.** Elige una edición, por ejemplo en vinilo o CD, y añádela al carrito. Cada edición puede tener su propio precio y stock.
-- **Descubrimiento.** Consulta los álbumes más vendidos y encuentra recomendaciones del mismo género en la ficha del disco.
-- **Gestión del catálogo.** Añade álbumes, corrige campos concretos y elimina las fichas que quieras retirar.
+## Cómo arrancar el proyecto
 
-## Cómo se organiza el catálogo
+Necesitas Git y Python. El proyecto se ha desarrollado con Python 3.15 y el código de la API está en la rama `develop`.
 
-El frontend mostrará los datos que sirva la API de FastAPI. Un álbum reúne la información común a sus ediciones, como el título, el artista y las canciones. Cada edición representa un formato que se puede añadir al carrito. Así, un vinilo y un CD del mismo disco comparten ficha y pueden tener distinta disponibilidad.
-
-La base de datos guardará la ruta o la URL de cada portada en `cover_url`. El navegador cargará la imagen desde esa dirección.
-
-| Entidad | Qué representa |
-| --- | --- |
-| Álbum | Título, artista o grupo, año, género y portada. |
-| Canción | Pista de un álbum. Su posición determina el orden en la ficha. |
-| Edición | Una versión del álbum en un formato concreto, con su propio precio y stock. |
-
-## API prevista
-
-Estas rutas sirven como punto de partida para conectar el catálogo con la web. Los nombres se ajustarán al implementar la API.
-
-| Método y ruta | Uso |
-| --- | --- |
-| `GET /albums` | Listar álbumes y filtrar por título, artista o formato. |
-| `GET /albums/{id}` | Consultar la ficha con las canciones y ediciones del álbum. |
-| `POST /albums` | Añadir un álbum al catálogo. |
-| `PATCH /albums/{id}` | Actualizar solo los campos enviados. |
-| `DELETE /albums/{id}` | Retirar un álbum del catálogo. |
-| `GET /albums/best-sellers` | Consultar los álbumes más vendidos. |
-| `GET /albums/{id}/recommendations` | Encontrar otros álbumes del mismo género. |
-
-## Estructura del repositorio
-
-<!-- Sustituir este esquema por los nombres y rutas definitivos. -->
-
-```text
-<raíz del repositorio>/
-├── <carpeta del backend>/
-├── <carpeta del frontend>/
-└── README.md
+```bash
+git clone --branch develop https://github.com/JackCoi99/Palmeras-en-la-mancha-backend.git
+cd Palmeras-en-la-mancha-backend
+python -m venv .venv
 ```
 
-## Instalación y arranque local
+Activa el entorno virtual con `.\.venv\Scripts\Activate.ps1` en PowerShell o con `source .venv/bin/activate` en Linux y macOS. Después instala las dependencias:
 
-<!-- Completar cuando el proyecto pueda arrancarse desde un clon del repositorio. -->
+```bash
+python -m pip install -r requirements.txt
+```
 
-1. **Requisitos.** [Versiones de Python y de las herramientas del frontend. Motor de base de datos.]
-2. **Backend.** [Carpeta de trabajo, comando para instalar las dependencias y comando para arrancar FastAPI.]
-3. **Base de datos.** [Cómo configurar la conexión, crear las tablas y cargar datos de prueba.]
-4. **Frontend.** [Carpeta de trabajo, comando de arranque y cómo se configura la URL de la API.]
+**Consejo para Windows.** Si la instalación se detiene en `uvloop`, puedes omitir ese paquete. Es opcional y Uvicorn puede usar `asyncio`, que viene con Python. Estos comandos crean una lista de instalación dentro del entorno virtual y conservan el `requirements.txt` del repo:
 
-| Recurso | Dirección local |
+```powershell
+Get-Content requirements.txt |
+    Where-Object { $_ -notmatch '^uvloop==' } |
+    Set-Content -Encoding ascii .venv\requirements-windows.txt
+
+python -m pip install -r .venv\requirements-windows.txt
+```
+
+Crea un archivo `.env` junto a `main.py` con la conexión a SQLite:
+
+```dotenv
+DATABASE_URL=sqlite:///./db.sqlite3
+```
+
+Arranca la API desde la raíz del proyecto:
+
+```bash
+python -m uvicorn main:app --reload
+```
+
+Abre [Swagger](http://127.0.0.1:8000/docs) para consultar y probar las rutas. En el primer arranque se crean las tablas y el catálogo empieza vacío. Para añadir tu primer disco, crea un artista y un género en Swagger y usa sus ID en `POST /albums`. Si quieres añadir una edición con precio, crea también un formato.
+
+## Rutas principales
+
+| Método y ruta | Qué hace |
 | --- | --- |
-| Tienda | [URL del frontend] |
-| API | [URL del backend] |
-| Documentación de la API | [URL de Swagger] |
+| `GET /albums` | Lista los álbumes con búsqueda, filtros y paginación. |
+| `GET /albums/{album_id}` | Devuelve la ficha del álbum con sus canciones y formatos. |
+| `GET /albums/genre/{genre_id}` | Lista los álbumes de un mismo género. |
+| `POST /albums` | Añade un álbum al catálogo. |
+| `PATCH /albums/{album_id}` | Actualiza solo los campos que envíes. |
+| `PUT /albums/{album_id}/formats` | Sustituye la lista completa de formatos y precios del álbum. |
+| `DELETE /albums/{album_id}` | Elimina un álbum del catálogo. |
 
-<!-- Añadir aquí las variables de entorno necesarias, con valores de ejemplo. -->
+En `GET /albums`, el parámetro `q` busca por título, artista, género o nombre del formato. También puedes filtrar por ID con `artist_id`, `genre_id` y `format_id`, y paginar con `skip` y `limit`.
+
+En Swagger están además las rutas para gestionar artistas (`/artists`), géneros (`/genres`) y formatos (`/formats`).
+
+## Cómo se guardan los álbumes
+
+Cada álbum tiene un artista y un género. La portada se guarda como una dirección en `cover_url` y las canciones se guardan en orden en la lista `songs`. La tabla `album_formats` guarda el precio de cada combinación de álbum y formato.
+
+El listado devuelve `min_price` para poder mostrar un precio «Desde». Si el CD cuesta 15 € y el vinilo 25 €, el precio mínimo del álbum sigue siendo 15 € al filtrar el catálogo por vinilo.
+
+## Estructura del código
+
+- `main.py` crea la aplicación y registra las rutas.
+- `routes/` define los endpoints y `controllers/` contiene la lógica del catálogo.
+- `models/` define las tablas y sus relaciones.
+- `schemas/` valida los datos de entrada y define las respuestas.
+- `database/` gestiona la conexión a SQLite y `config/` lee las variables de entorno.
